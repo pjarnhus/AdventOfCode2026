@@ -46,6 +46,7 @@ class Program
         Dictionary<string, int> idCount = new Dictionary<string, int>();
         foreach (string line in File.ReadLines(file.FullName))
         {
+            if(line.Length == 0) continue;
             if(!idCount.ContainsKey(line))
             {
                 idCount.Add(line, 1);
@@ -57,7 +58,7 @@ class Program
         }
 
         // Find top three entries
-        string[] topEntries = idCount.OrderByDescending(kv => kv.Value)
+        string[] topEntries = idCount.OrderBy(kv => kv.Value)
             .Take(topN)
             .Select(kv => kv.Key)
             .ToArray();
@@ -71,6 +72,7 @@ class Program
             {
                 result = result * number;
             }
+
         }
         Console.WriteLine(result);
 
