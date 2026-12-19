@@ -27,9 +27,27 @@ class Program
             {
                 return 1;
             }
+
+            Dictionary<char, int> instructionCount = CountInstructions(program);
+
+            char[] keys = instructionCount.Where(kv => kv.Key != 'r').Select(kv => kv.Key).ToArray();
+
             Dictionary<Tuple<char,char>, int> distanceMatrix = BuildDistanceMatrix();
-            int totalDistance = CalculateTotalDistance(program, distanceMatrix);
-            Console.WriteLine(totalDistance);
+
+            int maxDistance = 0;
+            foreach(char[] permutation in Permute(keys))
+            {
+                int totalDistance = (instructionCount['r'] - 1) * 6;
+                char currentPosition = 'r';
+                foreach(char nextPosition in permutation)
+                {
+                    totalDistance += distanceMatrix[Tuple.Create(currentPosition, nextPosition)];
+                    totalDistance += (instructionCount[nextPosition] - 1) * 6;
+                    currentPosition = nextPosition;
+                }
+                if(totalDistance > maxDistance) maxDistance = totalDistance;
+            }
+            Console.WriteLine(maxDistance);
             return 0;
         }
         else
@@ -40,6 +58,7 @@ class Program
         // Loop through program, adding up distances starting from red
 
     }
+
     static Dictionary<Tuple<char,char>, int> BuildDistanceMatrix()
     {
         Dictionary<Tuple<char,char>, int> distanceMatrix = new Dictionary<Tuple<char,char>, int>();
@@ -60,17 +79,76 @@ class Program
         return distanceMatrix;
     }
 
-    static int CalculateTotalDistance(string program, Dictionary<Tuple<char,char>, int> distanceMatrix)
+    static Dictionary<char,int> CountInstructions(string program)
     {
-        char current_pos = 'r';
-        int totalDistance = 0;
-        foreach (char next_pos in program)
+        Dictionary<char,int> instructionCount = new Dictionary<char, int>();
+        foreach (char c in program)
         {
-            int stepLength = distanceMatrix[Tuple.Create(current_pos, next_pos)];
-            totalDistance += stepLength;
-            current_pos = next_pos;
+            if(!instructionCount.ContainsKey(c))
+            {
+                instructionCount.Add(c,1);
+            }
+            else
+            {
+                instructionCount[c] += 1;
+            }
+
         }
-        return totalDistance;
+
+        // Add the starting r
+        if(!instructionCount.ContainsKey('r'))
+        {
+            instructionCount.Add('r', 1);
+        }
+        else
+        {
+            instructionCount['r'] += 1;
+        }
+        return instructionCount;
+    }
+
+    static int Factorial(int m)
+    {
+        int fac = 1;
+        for(int i=1; i <= m; i++) fac *= i;
+        return fac;
+    }
+
+    static IEnumerable<char[]> Permute(char[] arr)
+    {
+        Array.Sort(arr);
+
+        int n = arr.Length;
+        int total = Factorial(n);
+
+        for(int k=0; k < total; k++)
+        {
+            yield return (char[])arr.Clone();
+
+            int i = n-2;
+            while(i >= 0 && arr[i] >= arr[i+1]) i--;
+
+            if(i < 0) break;
+
+            int j = n - 1;
+            while(arr[j] <= arr[i]) j--;
+
+            char tmp = arr[j];
+            arr[j] = arr[i];
+            arr[i] = tmp;
+
+            int left = i + 1;
+            int right = n - 1;
+            while(left < right)
+            {
+                tmp = arr[left];
+                arr[left] = arr[right];
+                arr[right] = tmp;
+                left++;
+                right--;
+            }
+
+        }
     }
 }
 
