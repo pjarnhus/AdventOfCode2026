@@ -43,7 +43,6 @@ class Program
                     barCode += line;
                 }
                 string pattern = MinimalPattern(barCode);
-                Console.WriteLine("{0} -> {1}", barCode, pattern);
                 Console.WriteLine(pattern.Length);
                 return 0;
             }
